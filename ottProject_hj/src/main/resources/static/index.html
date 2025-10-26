@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>OTT • Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <!-- App CSS -->
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body class="bg-dark text-light">
+  <!-- Top Nav -->
+  <nav id="topnav" class="navbar navbar-expand-lg navbar-dark bg-transparent fixed-top px-2 px-md-3">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-black d-flex align-items-center gap-2" href="#">
+        <span class="brand-dot"></span>
+        <span class="brand-text">OTT</span>
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div id="navContent" class="collapse navbar-collapse">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="#">홈</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">내가 찜한 콘텐츠</a></li>
+          <li class="nav-item"><a class="nav-link" href="game/choosegame.html">미니게임</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-3 ms-auto">
+          <div class="search-wrap d-none d-md-flex align-items-center">
+            <i class="bi bi-search"></i>
+            <input id="search" class="search-input" placeholder="제목, 장르로 검색" />
+          </div>
+          <span class="small text-nowrap">로그인: <b id="who">비로그인</b></span>
+          <button class="btn btn-sm btn-outline-light" data-bs-toggle="modal" data-bs-target="#registerModal">회원가입</button>
+          <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#loginModal">로그인</button>
+          <button class="btn btn-sm btn-outline-warning" id="logoutBtn">로그아웃</button>
+          <img id="avatar" class="avatar" src="https://i.pravatar.cc/40" alt="avatar" />
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header id="hero" class="hero">
+    <div class="hero-media"></div>
+    <div class="hero-gradient"></div>
+    <div class="hero-body container">
+      <div class="hero-meta">
+        <span id="hero-genre" class="badge rounded-pill text-bg-secondary">#장르</span>
+        <span id="hero-year" class="badge rounded-pill text-bg-dark">2025</span>
+        <span id="hero-rating" class="badge rounded-pill text-bg-danger">★ 4.7</span>
+      </div>
+      <h1 id="hero-title" class="hero-title">대표 콘텐츠</h1>
+      <p id="hero-desc" class="hero-desc">로그인하여 콘텐츠를 즐기세요.</p>
+      <div class="hero-actions">
+        <button id="hero-play" class="btn btn-lg btn-cta"><i class="bi bi-play-fill me-2"></i>재생</button>
+        <button id="hero-info" class="btn btn-lg btn-outline-cta"><i class="bi bi-info-circle me-2"></i>상세 정보</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Rows -->
+  <main class="container-fluid px-3 px-md-4 py-4 position-relative">
+    <div id="rows" class="rows"></div>
+    <div id="emptyState" class="empty-state d-none">
+      <div class="empty-card">
+        <div class="emoji">🔒</div>
+        <h3>로그인이 필요합니다</h3>
+        <p class="text-secondary">회원가입 또는 로그인 후 콘텐츠를 탐색해보세요.</p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#loginModal">로그인</button>
+          <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#registerModal">회원가입</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 회원가입 모달 -->
+  <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content bg-secondary-subtle text-dark">
+        <div class="modal-header">
+          <h5 class="modal-title">회원가입</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input class="form-control mb-2" id="regId" placeholder="아이디" />
+          <input class="form-control" id="regPw" placeholder="비밀번호" type="password" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+          <button class="btn btn-primary" id="registerBtn">가입</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 로그인 모달 -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content bg-secondary-subtle text-dark">
+        <div class="modal-header">
+          <h5 class="modal-title">로그인</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input class="form-control mb-2" id="loginId" placeholder="아이디" />
+          <input class="form-control" id="loginPw" placeholder="비밀번호" type="password" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+          <button class="btn btn-success" id="loginBtn">로그인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

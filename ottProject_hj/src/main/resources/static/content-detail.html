@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>콘텐츠 상세 | OTT</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="ott-navbar.js" defer></script>
+    <script type="module" src="/content-detail.js"></script>
+</head>
+<body>
+  <ott-navbar></ott-navbar>
+
+  <main class="content-detail-container">
+    <section class="content-info">
+      <img id="content-poster" src="" alt="포스터" class="poster" />
+      <div class="info-text">
+        <h1 id="content-title"></h1>
+        <p id="content-description"></p>
+      </div>
+    </section>
+
+    <section class="review-section">
+      <h2>리뷰</h2>
+      <div class="review-form">
+        <label>별점:
+          <select id="rating">
+            <option value="5">★★★★★</option>
+            <option value="4">★★★★☆</option>
+            <option value="3">★★★☆☆</option>
+            <option value="2">★★☆☆☆</option>
+            <option value="1">★☆☆☆☆</option>
+          </select>
+        </label>
+        <input type="text" id="comment" placeholder="한줄평을 남겨주세요" />
+        <button id="submitReview">등록</button>
+      </div>
+
+      <ul id="reviewList" class="review-list"></ul>
+    </section>
+  </main>
+</body>
+</html>

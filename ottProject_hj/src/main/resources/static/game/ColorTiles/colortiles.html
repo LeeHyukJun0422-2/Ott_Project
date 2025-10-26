@@ -1,0 +1,189 @@
+<!-- =============================
+index.html
+Save as: index.html
+Requires: style.css, game.js in the same folder
+============================= -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <script src="/ott-navbar.js" defer></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+  <!-- Bootstrap & Icons for navbar parity -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Color Tiles — 컬러타일즈 (웹)</title>
+  <link rel="stylesheet" href="colortiles.css" />
+  <script defer src="../../score_api.js"></script>
+  <script defer src="colortiles.js"></script>
+</head>
+<body>
+  <ott-navbar></ott-navbar>
+  <style id="nav-isolation">
+#topnav, #topnav * { box-sizing: border-box; }
+#topnav a { text-decoration: none; }
+#topnav input, #topnav button { font: inherit; }
+</style>
+
+
+<style id="inline-nav-style">
+/* Force navbar to look identical to main, scoped to #topnav */
+#topnav { backdrop-filter: saturate(140%) blur(8px); }
+#topnav.scrolled { background: linear-gradient(180deg, rgba(0,0,0,.85), rgba(0,0,0,.6)); }
+#topnav .brand-dot { width:14px; height:14px; border-radius:50%; background:#e50914; display:inline-block; }
+#topnav .brand-text { font-weight:900; letter-spacing:.4px; }
+#topnav .nav-link { opacity:.9; color: rgba(255,255,255,.85) !important; }
+#topnav .nav-link:hover, #topnav .nav-link.active { opacity:1; color:#fff !important; }
+#topnav .avatar { width:32px; height:32px; border-radius:50%; object-fit:cover; border:1px solid #ffffff26; }
+#topnav .search-wrap { gap:.5rem; padding:.35rem .6rem; border:1px solid #ffffff24; border-radius:999px; opacity:.9; }
+#topnav .search-wrap:focus-within { opacity:1; background:#ffffff10; }
+#topnav .search-input { all:unset; color:#f1f1f1; width:220px; }
+</style>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🎨</div>
+        <h1>컬러타일즈 · Color Tiles</h1>
+      </div>
+      <div class="toolbar">
+        <button id="restart" class="btn primary">새 게임</button>
+        <button id="pause" class="btn">일시정지</button>
+        <button id="help" class="btn ghost" title="규칙 보기">도움말</button>
+      </div>
+    </header>
+
+    <section class="hud">
+      <div class="card"><span>점수</span><b id="score">0</b></div>
+      <div class="card"><span>패널티</span><b id="penalty">0</b></div>
+      <div class="card"><span>타이머</span><b id="timer" class="timer">02:00</b></div>
+      <div class="card"><span>최고</span><b id="best">0</b></div>
+    </section>
+
+    <main class="board-wrap">
+      <div class="board">
+        <div id="overlay" class="overlay" aria-hidden="true">
+          <div class="modal" role="dialog" aria-modal="true">
+            <h2 id="modal-title">일시정지</h2>
+            <p id="modal-msg">빈 칸을 클릭하세요. 클릭한 칸에서 상·하·좌·우 <b>가장 가까운 타일</b>들 중 <b>같은 색</b>이 두 개 이상이면 그 타일을 모두 획득합니다. 실패 시 <b>−10초</b>.</p>
+            <div class="modal-actions">
+              <button id="resume" class="btn primary">계속하기</button>
+              <button id="modal-restart" class="btn">다시 시작</button>
+            </div>
+          </div>
+        </div>
+        <div id="grid" class="grid" role="grid" aria-label="게임 보드"></div>
+      </div>
+
+      <aside class="side">
+        <div class="panel">
+          <h3>규칙</h3>
+          <ol>
+            <li><b>빈 칸</b>만 클릭 가능합니다.</li>
+            <li>네 방향의 <b>가장 가까운 타일</b> 중 <b>동일 색상</b>이 2개 이상이면 모두 획득(타일 1개 = 1점).</li>
+            <li>실패 시 <b>−10초</b> (0 아래로는 내려가지 않음).</li>
+            <li>숫자/색상은 <b>게임 시작 이후 절대 변경되지 않음</b>. 제거된 타일은 <b>끝까지 빈 칸</b>으로 유지됩니다.</li>
+          </ol>
+        </div>
+        <div class="panel">
+          <h3>팁</h3>
+          <ul>
+            <li>빈 칸 근처의 같은 색을 <b>2방향 이상</b>에서 노리기</li>
+            <li>실패 패널티를 피하려면 미리 <b>미리보기 하이라이트</b>를 확인</li>
+          </ul>
+        </div>
+        <section id="leaderboard-panel" class="leader card"></section>
+      </aside>
+    </main>
+
+    <footer class="footer">Ott mini-game</footer>
+  </div>
+
+  <script>
+    (function(){
+      var who = document.getElementById('who');
+      if(who) who.textContent = localStorage.getItem('username') || '비로그인';
+      var logoutBtn = document.getElementById('logoutBtn');
+      if(logoutBtn) logoutBtn.addEventListener('click', function(){
+        localStorage.removeItem('token'); localStorage.removeItem('username');
+        alert('로그아웃');
+      });
+      window.addEventListener('scroll', function(){
+        var tn = document.getElementById('topnav');
+        if(tn) tn.classList.toggle('scrolled', window.scrollY > 16);
+      });
+      var tn = document.getElementById('topnav');
+      function __updateNavPad(){ var h = tn ? tn.getBoundingClientRect().height : 64; document.documentElement.style.setProperty('--navh', h + 'px'); }
+      __updateNavPad();
+      if (window.ResizeObserver && tn) { new ResizeObserver(__updateNavPad).observe(tn); }
+      window.addEventListener('resize', __updateNavPad);
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- 회원가입 모달 -->
+  <div class="modal fade" id="registerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content bg-secondary-subtle text-dark">
+        <div class="modal-header">
+          <h5 class="modal-title">회원가입</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input class="form-control mb-2" id="regId" placeholder="아이디" />
+          <input class="form-control" id="regPw" placeholder="비밀번호" type="password" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+          <button class="btn btn-primary" id="registerBtn">가입</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 로그인 모달 -->
+  <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content bg-secondary-subtle text-dark">
+        <div class="modal-header">
+          <h5 class="modal-title">로그인</h5>
+          <button class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input class="form-control mb-2" id="loginId" placeholder="아이디" />
+          <input class="form-control" id="loginPw" placeholder="비밀번호" type="password" />
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+          <button class="btn btn-success" id="loginBtn">로그인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var who = document.getElementById('who');
+      if(who) who.textContent = localStorage.getItem('username') || '비로그인';
+      var logoutBtn = document.getElementById('logoutBtn');
+      if(logoutBtn) logoutBtn.addEventListener('click', function(){
+        localStorage.removeItem('token'); localStorage.removeItem('username');
+        alert('로그아웃');
+      });
+      window.addEventListener('scroll', function(){
+        var tn = document.getElementById('topnav');
+        if(tn) tn.classList.toggle('scrolled', window.scrollY > 16);
+      });
+      var tn = document.getElementById('topnav');
+      function __updateNavPad(){ var h = tn ? tn.getBoundingClientRect().height : 64; document.documentElement.style.setProperty('--navh', h + 'px'); }
+      __updateNavPad();
+      if (window.ResizeObserver && tn) { new ResizeObserver(__updateNavPad).observe(tn); }
+      window.addEventListener('resize', __updateNavPad);
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+
